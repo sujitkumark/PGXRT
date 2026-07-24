@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmCAT — Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --surface: #111822;
+      --surface2: #0e1620;
+      --border: #1e2d3d;
+      --accent: #00d4aa;
+      --accent2: #0077ff;
+      --text: #cdd9e5;
+      --muted: #5a7085;
+      --success: #00d4aa;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-display);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Top nav */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(10,14,20,0.95);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+    }
+
+    .logo-pill {
+      background: rgba(0,212,170,0.12);
+      border: 1px solid rgba(0,212,170,0.3);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 2px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .brand-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .new-analysis-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .new-analysis-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Main layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: calc(100vh - 57px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 1.5rem;
+      position: sticky;
+      top: 57px;
+      height: calc(100vh - 57px);
+      overflow-y: auto;
+    }
+
+    .sidebar-section-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .file-list { list-style: none; }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      margin-bottom: 0.35rem;
+    }
+
+    .file-item:hover { background: rgba(255,255,255,0.04); }
+    .file-item.active {
+      background: rgba(0,212,170,0.07);
+      border-color: rgba(0,212,170,0.2);
+    }
+
+    .file-type-badge {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 2px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .badge-html { background: rgba(0,212,170,0.15); color: var(--accent); }
+    .badge-json { background: rgba(0,119,255,0.15); color: #4da6ff; }
+    .badge-other { background: rgba(90,112,133,0.2); color: var(--muted); }
+
+    .file-item-name {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .file-item-size {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .download-link {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.2rem 0.3rem;
+      border-radius: 3px;
+      flex-shrink: 0;
+      transition: color 0.15s;
+    }
+    .download-link:hover { color: var(--accent); }
+
+    /* Log toggle */
+    .log-toggle {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .log-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0;
+      transition: color 0.15s;
+    }
+    .log-toggle-btn:hover { color: var(--text); }
+
+    .log-content {
+      display: none;
+      margin-top: 0.75rem;
+      background: #080c10;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .log-content.visible { display: block; }
+
+    /* Preview area */
+    .preview {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .preview-filename {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 5px;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+
+    .action-btn:hover { opacity: 0.8; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      border: none;
+    }
+
+    .btn-secondary {
+      background: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* iframe preview */
+    #previewFrame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    /* JSON / text preview */
+    #textPreview {
+      flex: 1;
+      padding: 1.5rem 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text);
+      background: var(--surface2);
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      display: none;
+    }
+
+    #emptyState {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      gap: 0.75rem;
+    }
+
+    #emptyState svg { opacity: 0.25; }
+
+    .empty-label {
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+    }
+
+    /* Success badge in topbar area */
+    .result-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+    }
+
+    .result-badge::before {
+      content: '';
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    @media (max-width: 768px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      #previewFrame { min-height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <a href="/" class="topbar-brand">
+      <span class="logo-pill">PharmCAT</span>
+      <span class="brand-name">Analysis Results</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+      {% if patient %}
+      <div style="display:flex;align-items:center;gap:0.5rem;font-family:var(--font-mono);font-size:0.72rem">
+        <span style="color:var(--muted)">Patient:</span>
+        <span style="background:rgba(255,255,255,0.05);border:1px solid var(--border);padding:0.15rem 0.45rem;border-radius:3px;color:var(--text)">{{ patient.patient_id }}</span>
+        {% set full = [patient.first_name, patient.last_name]|select|join(' ') %}
+        {% if full %}<span style="color:var(--text);font-weight:600">{{ full }}</span>{% endif %}
+        {% if patient.age %}<span style="color:var(--muted)">· {{ patient.age }} yrs</span>{% endif %}
+        {% if patient.gender %}<span style="color:var(--muted)">· {{ patient.gender }}</span>{% endif %}
+      </div>
+      {% endif %}
+      <div class="result-badge">Analysis complete</div>
+      <a href="/" class="new-analysis-btn">← Dashboard</a>
+    </div>
+  </nav>
+
+  {% if error %}
+  <div style="background:rgba(255,95,95,0.08);border-bottom:1px solid rgba(255,95,95,0.25);padding:0.85rem 2rem;font-family:var(--font-mono);font-size:0.8rem;color:#ff5f5f;">
+    <strong>PharmCAT error:</strong> {{ error }}
+  </div>
+  {% endif %}
+
+  <div class="layout">
+    <!-- Sidebar: file list -->
+    <aside class="sidebar">
+      <div class="sidebar-section-label">Output Files</div>
+      <ul class="file-list" id="fileList">
+        {% for f in files %}
+        <li class="file-item {% if f.type == 'html' and loop.first %}active{% endif %}"
+            data-name="{{ f.name }}"
+            data-type="{{ f.type }}"
+            data-url="/preview/{{ job_id }}/{{ f.name }}"
+            data-download="/file/{{ job_id }}/{{ f.name }}"
+            onclick="selectFile(this)">
+          <span class="file-type-badge badge-{{ f.type }}">{{ f.type }}</span>
+          <span class="file-item-name">{{ f.name }}</span>
+          <span class="file-item-size">{{ f.size_kb }}k</span>
+          <a class="download-link" href="/file/{{ job_id }}/{{ f.name }}" download="{{ f.name }}" onclick="event.stopPropagation()" title="Download">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </a>
+        </li>
+        {% endfor %}
+        {% if not files %}
+        <li style="font-family:var(--font-mono);font-size:0.75rem;color:var(--muted);padding:0.5rem">No output files found.</li>
+        {% endif %}
+      </ul>
+
+      {% if log %}
+      <div class="log-toggle">
+        <button class="log-toggle-btn" onclick="toggleLog(this)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          Show run log
+        </button>
+        <pre class="log-content" id="logContent">{{ log }}</pre>
+      </div>
+      {% endif %}
+    </aside>
+
+    <!-- Preview area -->
+    <section class="preview" id="previewSection">
+      <div class="preview-header" id="previewHeader" style="display:none">
+        <span class="preview-filename" id="previewFilename"></span>
+        <div class="preview-actions">
+          <a id="downloadBtn" class="action-btn btn-secondary" download>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download
+          </a>
+          <a id="openBtn" class="action-btn btn-primary" target="_blank">Open in new tab</a>
+        </div>
+      </div>
+
+      <iframe id="previewFrame" title="Report Preview"></iframe>
+      <pre id="textPreview"></pre>
+
+      <div id="emptyState">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="empty-label">Select a file to preview</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const frame = document.getElementById('previewFrame');
+    const textPreview = document.getElementById('textPreview');
+    const emptyState = document.getElementById('emptyState');
+    const previewHeader = document.getElementById('previewHeader');
+    const previewFilename = document.getElementById('previewFilename');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const openBtn = document.getElementById('openBtn');
+
+    function selectFile(el) {
+      document.querySelectorAll('.file-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+
+      const name = el.dataset.name;
+      const type = el.dataset.type;
+      const url = el.dataset.url;
+      const dlUrl = el.dataset.download;
+
+      previewFilename.textContent = name;
+      downloadBtn.href = dlUrl;
+      downloadBtn.download = name;
+      openBtn.href = url;
+      previewHeader.style.display = 'flex';
+      emptyState.style.display = 'none';
+
+      if (type === 'html') {
+        frame.style.display = 'block';
+        textPreview.style.display = 'none';
+        frame.src = url;
+      } else if (type === 'json') {
+        frame.style.display = 'none';
+        textPreview.style.display = 'block';
+        fetch(url).then(r => r.text()).then(text => {
+          try { textPreview.textContent = JSON.stringify(JSON.parse(text), null, 2); }
+          catch { textPreview.textContent = text; }
+        });
+      } else {
+        frame.style.display = 'none';
+        textPreview.style.display = 'block';
+        fetch(url).then(r => r.text()).then(text => { textPreview.textContent = text; });
+      }
+    }
+
+    function toggleLog(btn) {
+      const log = document.getElementById('logContent');
+      log.classList.toggle('visible');
+      btn.textContent = log.classList.contains('visible') ? '▾ Hide run log' : '▸ Show run log';
+    }
+
+    // Auto-select first HTML file on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const first = document.querySelector('.file-item.active') || document.querySelector('.file-item');
+      if (first) selectFile(first);
+    });
+  </script>
+</body>
+</html>
