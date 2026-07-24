@@ -18,7 +18,7 @@ pharmcat-web/
 
 ## Setup
 
-### 1. Add your JAR
+### 1. Add your JAR by downloading it from https://github.com/PharmGKB/PharmCAT/releases#release-v2.15.5
 
 Copy `pharmcat.jar` into this folder:
 
