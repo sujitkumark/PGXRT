@@ -1,0 +1,56 @@
+services:
+
+  # ── PostgreSQL ────────────────────────────────────────────────────────────
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB:       pharmcat
+      POSTGRES_USER:     pharmcat
+      POSTGRES_PASSWORD: pharmcat_secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pharmcat"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── FastAPI backend ───────────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL:      postgresql://pharmcat:pharmcat_secret@db:5432/pharmcat
+      PHARMCAT_JAR:      /app/pharmcat.jar
+      JOBS_DIR:          /data/pharmcat_jobs
+      MAX_FILE_SIZE_MB:  "50"
+      SECRET_KEY:        "change-this-to-a-long-random-string-in-production"
+    volumes:
+      - jobs_data:/data/pharmcat_jobs
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── React frontend (nginx) ────────────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  jobs_data:
